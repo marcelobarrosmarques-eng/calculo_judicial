@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Simulação da atualização de valores judiciais na Justiça Federal, conforme o Manual de Cálculos e as tabelas oficiais do SICOM.">
+<title>Atualização de Valores Judiciais</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="pular" href="#principal">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="conteudo">
+    <h1><a href="index.html">Atualização de Valores Judiciais</a> <span class="selo">Simulação</span></h1>
+    <nav aria-label="Navegação"><a href="index.html">Início</a><a href="#perfis-prontos" id="link-perfis">Perfis prontos</a></nav>
+  </div>
+</header>
+
+<main id="principal" class="conteudo">
+  <div id="aviso-dados" class="nao-imprimir"></div>
+
+  <!-- ===================== CÁLCULO ===================== -->
+  <section id="tela-calculo" class="cartao oculto" aria-labelledby="titulo-calculo">
+    <h2 id="titulo-calculo" tabindex="-1">Calcular atualização</h2>
+    <p id="descricao-perfil" class="discreto"></p>
+    <h3 class="sr">Resumo dos dados do cálculo</h3>
+    <dl class="resumo" id="resumo"></dl>
+    <p class="nao-imprimir"><button type="button" class="btn-link" id="alterar">Alterar dados do cálculo</button></p>
+    <div id="pendencias" aria-live="polite"></div>
+
+    <form id="form-calculo" novalidate class="nao-imprimir">
+      <div class="campo-valor">
+        <label for="valor">Valor original (R$)</label>
+        <div class="entrada"><span class="prefixo" aria-hidden="true">R$</span>
+          <input id="valor" name="valor" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0,00" aria-describedby="ajuda-valor erro-valor" required>
+        </div>
+        <p class="ajuda" id="ajuda-valor">Digite ou cole o valor, por exemplo 12.345,67 ou R$ 12.345,67.</p>
+        <p class="erro-campo" id="erro-valor" role="alert"></p>
+      </div>
+      <div class="botoes"><button type="submit" class="btn btn-primario" id="calcular">Calcular atualização</button></div>
+    </form>
+  </section>
+
+  <section id="resultado" class="oculto" aria-live="polite"></section>
+
+  <!-- ===================== INÍCIO / ASSISTENTE ===================== -->
+  <section id="tela-inicio" class="cartao" aria-labelledby="titulo-inicio">
+    <h2 id="titulo-inicio" tabindex="-1">Escolha o seu cálculo</h2>
+    <p>Responda às perguntas abaixo. Depois, basta digitar o valor. Não pedimos cadastro nem CPF: o cálculo é feito no seu navegador e nada é enviado.</p>
+    <form id="assistente" novalidate>
+      <fieldset class="escolhas" id="f-finalidade"><legend>1. Qual é a finalidade?</legend></fieldset>
+      <fieldset class="escolhas oculto" id="f-tipo" style="margin-top:1.25rem"><legend>2. Qual é o tipo de crédito?</legend></fieldset>
+      <fieldset class="grupo oculto" id="f-fase"><legend>Fase da requisição de pagamento</legend>
+        <div class="escolhas">
+          <div class="escolha"><input type="radio" name="fase" id="fase-pre" value="pre" checked><label for="fase-pre"><strong>Antes da expedição</strong><span>Conta para expedir o precatório ou a RPV.</span></label></div>
+          <div class="escolha"><input type="radio" name="fase" id="fase-pos" value="pos"><label for="fase-pos"><strong>Depois da expedição</strong><span>Requisição já apresentada ao tribunal.</span></label></div>
+        </div>
+        <div class="linha-campos oculto" id="dados-pos">
+          <div><label for="req-tipo">Tipo</label><select id="req-tipo"><option value="precatorio">Precatório</option><option value="rpv">RPV (requisição de pequeno valor)</option></select></div>
+          <div><label for="req-data">Data de apresentação/autuação</label><input type="date" id="req-data"></div>
+        </div>
+      </fieldset>
+      <div class="linha-campos oculto" id="f-origem">
+        <div><span id="rot-origem" style="font-weight:700;display:block;margin-bottom:.25rem">3. Mês de origem do valor</span>
+          <div style="display:flex;gap:.5rem" role="group" aria-labelledby="rot-origem">
+            <label class="sr" for="origem-mes">Mês</label><select id="origem-mes"></select>
+            <label class="sr" for="origem-ano">Ano</label><select id="origem-ano"></select>
+          </div>
+          <p class="ajuda">Mês a que o valor se refere (parcela, pagamento ou data-base da conta).</p>
+        </div>
+        <div id="f-final"><span id="rot-final" style="font-weight:700;display:block;margin-bottom:.25rem">Atualizar até (mês final)</span>
+          <div style="display:flex;gap:.5rem" role="group" aria-labelledby="rot-final">
+            <label class="sr" for="final-mes">Mês final</label><select id="final-mes"></select>
+            <label class="sr" for="final-ano">Ano final</label><select id="final-ano"></select>
+          </div>
+          <p class="ajuda" id="ajuda-final"></p>
+        </div>
+      </div>
+      <fieldset class="grupo oculto" id="f-juros"><legend>4. Juros de mora</legend>
+        <div class="escolhas">
+          <div class="escolha"><input type="radio" name="juros" id="juros-nao" value="nao" checked><label for="juros-nao"><strong>Atualização pela tabela oficial</strong><span id="txt-sem-juros">Correção monetária e, quando prevista, a SELIC.</span></label></div>
+          <div class="escolha"><input type="radio" name="juros" id="juros-sim" value="sim"><label for="juros-sim"><strong>Incluir juros de mora</strong><span>Exige o termo inicial e o regime definidos na decisão.</span></label></div>
+        </div>
+        <p id="juros-indisponivel" class="ajuda oculto"></p>
+        <div id="dados-juros" class="oculto">
+          <div class="linha-campos">
+            <div><span id="rot-termo" style="font-weight:600;display:block;margin-bottom:.25rem">Termo inicial dos juros (ex.: mês da citação)</span>
+              <div style="display:flex;gap:.5rem" role="group" aria-labelledby="rot-termo">
+                <label class="sr" for="termo-mes">Mês</label><select id="termo-mes"></select>
+                <label class="sr" for="termo-ano">Ano</label><select id="termo-ano"></select>
+              </div></div>
+          </div>
+          <fieldset class="grupo" id="f-regime-titulo"><legend id="leg-regime">Juros definidos na decisão</legend>
+            <div class="linha-campos">
+              <div><label for="regime-titulo">Regime</label><select id="regime-titulo"><option value="fixo">Taxa fixa ao mês</option><option value="serie">Juros da caderneta de poupança (série oficial)</option></select></div>
+              <div id="campo-taxa"><label for="taxa-titulo">Taxa ao mês (%)</label><input type="text" id="taxa-titulo" inputmode="decimal" size="6" placeholder="0,5"></div>
+            </div>
+          </fieldset>
+          <p class="ajuda" id="txt-juros-regra"></p>
+        </div>
+      </fieldset>
+      <p class="erro-campo" id="erro-assistente" role="alert"></p>
+      <div class="botoes oculto" id="b-continuar"><button type="submit" class="btn btn-primario">Continuar</button></div>
+    </form>
+  </section>
+
+  <section class="cartao nao-imprimir" id="perfis-prontos" aria-labelledby="t-perfis">
+    <h2 id="t-perfis">Perfis prontos</h2>
+    <p class="discreto">Cada perfil tem um link próprio com os parâmetros já conferidos: abra e digite apenas o valor.</p>
+    <ul class="perfis" id="lista-perfis"></ul>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong>Simulação.</strong> O resultado não substitui o cálculo do juízo nem tem valor oficial. A decisão judicial (título) prevalece sobre o Manual.</p>
+  <p id="versao-dados"></p>
+</footer>
+
+<script src="js/decimal.js"></script>
+<script src="js/motor.js"></script>
+<script src="data/dados-oficiais.js"></script>
+<script src="data/perfis.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
