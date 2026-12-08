@@ -89,13 +89,22 @@
       if (pre.requisicao.tipo) $('#req-tipo').value = pre.requisicao.tipo;
       if (pre.requisicao.dataApresentacao) $('#req-data').value = pre.requisicao.dataApresentacao;
     }
-    mostrar($('#dados-pos'), fin.id === 'requisicao' && valorRadio('fase') === 'pos');
+    atualizarFase();
     atualizarTabela(pre);
+  }
+
+  // Fase da requisição: dados da apresentação e, se faltar a tabela do CJF, aviso antes do preenchimento.
+  function atualizarFase() {
+    const pos = valorRadio('finalidade') === 'requisicao' && valorRadio('fase') === 'pos';
+    mostrar($('#dados-pos'), pos);
+    mostrar($('#pos-indisponivel'), pos && !(D.tabelas && D.tabelas.requisicoes));
   }
 
   function atualizarTabela(pre) {
     pre = pre || {};
     const t = valorRadio('tipo');
+    // Sem o tipo de crédito, o restante não aparece: diz isso ao usuário em vez de deixar a tela sem botão.
+    mostrar($('#falta-tipo'), !t && !!valorRadio('finalidade'));
     if (!t) { ['#f-origem', '#f-juros', '#b-continuar'].forEach((s) => mostrar($(s), false)); return; }
     const tab = D.tabelas[t];
     const regra = (D.regras && D.regras[t]) || {};
@@ -143,7 +152,7 @@
     const n = e.target.name || e.target.id;
     if (n === 'finalidade') atualizarTipos();
     else if (n === 'tipo') atualizarTabela();
-    else if (n === 'fase') { mostrar($('#dados-pos'), valorRadio('fase') === 'pos'); atualizarTabela(); }
+    else if (n === 'fase') { atualizarFase(); atualizarTabela(); }
     else if (n === 'juros' || n === 'regime-titulo') atualizarJuros();
   });
 

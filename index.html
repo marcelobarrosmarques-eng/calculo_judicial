@@ -60,6 +60,7 @@
           <div><label for="req-tipo">Tipo</label><select id="req-tipo"><option value="precatorio">Precatório</option><option value="rpv">RPV (requisição de pequeno valor)</option></select></div>
           <div><label for="req-data">Data de apresentação/autuação</label><input type="date" id="req-data"></div>
         </div>
+        <div class="aviso oculto" id="pos-indisponivel" role="status" style="margin-top:.75rem"><strong>Cálculo ainda indisponível.</strong> Depois da expedição, a atualização usa o índice fixado em Resolução do CJF para as requisições de pagamento, e essa tabela ainda não foi publicada neste site. Você pode preencher os dados, mas o total não será emitido. Para a conta que vai gerar o precatório ou a RPV, escolha <em>Antes da expedição</em>.</div>
       </fieldset>
       <div class="linha-campos oculto" id="f-origem">
         <div><span id="rot-origem" style="font-weight:700;display:block;margin-bottom:.25rem">3. Mês de origem do valor</span>
@@ -100,6 +101,7 @@
           <p class="ajuda" id="txt-juros-regra"></p>
         </div>
       </fieldset>
+      <p class="ajuda oculto" id="falta-tipo" role="status" style="margin-top:1rem;font-weight:600">Escolha o tipo de crédito (pergunta 2) para continuar: em seguida aparecem o mês de origem e o botão <em>Continuar</em>.</p>
       <p class="erro-campo" id="erro-assistente" role="alert"></p>
       <div class="botoes oculto" id="b-continuar"><button type="submit" class="btn btn-primario">Continuar</button></div>
     </form>
