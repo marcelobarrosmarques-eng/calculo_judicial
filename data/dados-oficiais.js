@@ -1,4 +1,4 @@
-/* Gerado pela página de Administração em 2026-12-07T12:45:31.248Z — não edite manualmente. */
+/* Gerado pela página de Administração em 2026-12-08T12:53:59.623Z — não edite manualmente. */
 window.SICOM_DADOS = {
  "formato": "sicom-dados/1",
  "tabelas": {
@@ -4946,14 +4946,12 @@ window.SICOM_DADOS = {
  },
  "series": {
   "taxaLegalINPC": {
-   "importadoEm": "2026-12-07T12:45:31.241Z",
    "id": "taxaLegalINPC",
    "titulo": "Taxa legal (SELIC menos INPC) — benefícios previdenciários",
    "unidade": "% no mês",
-   "chave": "mês de aplicação (mês seguinte à competência)",
+   "chave": "mês de aplicação",
    "fonte": {
-    "descricao": "Manual de Cálculos (Dezembro de 2026), item 4.3.2, nota 3",
-    "arquivo": "Manual_de_Calculos_Dezembro_2026.pdf"
+    "descricao": "Manual de Cálculos (Dezembro de 2026), item 4.3.2, nota 3; Calculada com dados do BCB: SELIC diária (SGS 11) acumulada no mês e arredondada a 6 casas; INPC (SGS 188); taxa = (1+SELIC)/(1+INPC) − 1, truncada a 6 casas, aplicada 2 meses depois do mês de referência. Reproduz os 9 valores do Manual (10/2025 a 06/2026)."
    },
    "valores": {
     "2025-10": "1,377047",
@@ -4964,8 +4962,29 @@ window.SICOM_DADOS = {
     "2026-03": "0,771148",
     "2026-04": "0,434588",
     "2026-05": "0,299330",
-    "2026-06": "0,277807"
-   }
+    "2026-06": "0,277807",
+    "2026-07": "0,420700",
+    "2026-08": "0,978134",
+    "2026-09": "1,225342",
+    "2026-10": "1,417659",
+    "2026-11": "0,259544",
+    "2026-12": "0,850111"
+   },
+   "importadoEm": "2026-12-08T12:53:53.839Z",
+   "cobertura": [
+    "2025-10",
+    "2026-12"
+   ],
+   "fontes": [
+    {
+     "descricao": "Manual de Cálculos (Dezembro de 2026), item 4.3.2, nota 3",
+     "arquivo": "Manual_de_Calculos_Dezembro_2026.pdf"
+    },
+    {
+     "descricao": "Calculada com dados do BCB: SELIC diária (SGS 11) acumulada no mês e arredondada a 6 casas; INPC (SGS 188); taxa = (1+SELIC)/(1+INPC) − 1, truncada a 6 casas, aplicada 2 meses depois do mês de referência. Reproduz os 9 valores do Manual (10/2025 a 06/2026).",
+     "arquivo": "bcb-taxa-legal-inpc-calculada.csv"
+    }
+   ]
   },
   "taxaLegalIPCA15": {
    "id": "taxaLegalIPCA15",
@@ -5259,6 +5278,13 @@ window.SICOM_DADOS = {
  },
  "historico": [
   {
+   "versao": "20261208T125353",
+   "data": "2026-12-08T12:53:53.840Z",
+   "resumo": [
+    "Série Taxa legal (SELIC menos INPC) — benefícios previdenciários (10/2025 a 12/2026)"
+   ]
+  },
+  {
    "versao": "20261207T124531",
    "data": "2026-12-07T12:45:31.241Z",
    "resumo": [
@@ -5291,6 +5317,6 @@ window.SICOM_DADOS = {
   "tamanho": 1265904,
   "importadoEm": "2026-12-07T11:20:06.775Z"
  },
- "versao": "20261207T124531",
- "publicadoEm": "2026-12-07T12:45:31.241Z"
+ "versao": "20261208T125353",
+ "publicadoEm": "2026-12-08T12:53:53.840Z"
 };
