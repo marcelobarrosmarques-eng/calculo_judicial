@@ -93,11 +93,13 @@
     atualizarTabela(pre);
   }
 
-  // Fase da requisição: dados da apresentação e, se faltar a tabela do CJF, aviso antes do preenchimento.
+  // Fase da requisição: dados da apresentação e, se faltarem as regras ou os índices, aviso antes do preenchimento.
+  function ehPos() { return valorRadio('finalidade') === 'requisicao' && valorRadio('fase') === 'pos'; }
   function atualizarFase() {
-    const pos = valorRadio('finalidade') === 'requisicao' && valorRadio('fase') === 'pos';
+    const pos = ehPos();
     mostrar($('#dados-pos'), pos);
-    mostrar($('#pos-indisponivel'), pos && !(D.tabelas && D.tabelas.requisicoes));
+    mostrar($('#info-pos'), pos);
+    mostrar($('#pos-indisponivel'), pos && !(D.regras && D.regras.requisicoes && SicomMotor.fimPadraoRequisicao(D, valorRadio('tipo') || 'fazenda')));
   }
 
   function atualizarTabela(pre) {
@@ -114,16 +116,23 @@
     encher($('#origem-mes'), $('#origem-ano'), Number(cob[0].slice(0, 4)), anoFim);
     encher($('#termo-mes'), $('#termo-ano'), Number(cob[0].slice(0, 4)), anoFim);
     definirMes($('#origem-mes'), $('#origem-ano'), pre.competenciaOrigem || omAnt);
-    // Mês final: padrão é sempre o mês da última atualização da tabela.
-    encher($('#final-mes'), $('#final-ano'), Number(cob[0].slice(0, 4)), anoFim);
-    const fimPre = Mes.valido(pre.competenciaFinal) && pre.competenciaFinal <= tab.validaPara ? pre.competenciaFinal : tab.validaPara;
+    // Mês final: padrão é sempre o mês da última atualização da tabela (na requisição já expedida,
+    // o mês mais recente com IPCA e SELIC publicados).
+    const pos = ehPos();
+    const padrao = pos ? (SicomMotor.fimPadraoRequisicao(D, t) || tab.validaPara) : tab.validaPara;
+    encher($('#final-mes'), $('#final-ano'), Number(cob[0].slice(0, 4)), Math.max(anoFim, Number(padrao.slice(0, 4))));
+    const fimPre = Mes.valido(pre.competenciaFinal) && pre.competenciaFinal <= padrao ? pre.competenciaFinal : padrao;
     definirMes($('#final-mes'), $('#final-ano'), fimPre);
-    $('#final-mes').dataset.padrao = tab.validaPara;
-    $('#ajuda-final').textContent = 'Padrão: ' + Mes.extenso(tab.validaPara) + ', mês da última atualização da tabela. Escolha um mês anterior, se precisar.';
+    $('#final-mes').dataset.padrao = padrao;
+    $('#rot-origem').textContent = pos ? '3. Data-base da conta requisitada' : '3. Mês de origem do valor';
+    $('#ajuda-origem').textContent = pos ? 'Mês a que se refere o valor requisitado (data-base do cálculo que acompanha o precatório ou a RPV).' : 'Mês a que o valor se refere (parcela, pagamento ou data-base da conta).';
+    $('#rot-final').textContent = pos ? 'Mês do pagamento (atualizar até)' : 'Atualizar até (mês final)';
+    $('#ajuda-final').textContent = pos ? 'Padrão: ' + Mes.extenso(padrao) + ', mês mais recente com o IPCA e a SELIC publicados. Escolha um mês anterior, se precisar.'
+      : 'Padrão: ' + Mes.extenso(padrao) + ', mês da última atualização da tabela. Escolha um mês anterior, se precisar.';
     mostrar($('#f-origem'), true);
-    const pos = valorRadio('finalidade') === 'requisicao' && valorRadio('fase') === 'pos';
-    mostrar($('#f-final'), !pos);
+    mostrar($('#f-final'), true);
     mostrar($('#f-juros'), !pos);
+    atualizarFase();
     $('#txt-sem-juros').textContent = regra.selic ? 'Correção monetária pela tabela e a SELIC no período previsto.' : 'Somente correção monetária pela tabela.';
     const indisp = regra.juros && (regra.juros.aplicavel === false || regra.juros.pendente);
     $('#juros-sim').disabled = !!indisp;
@@ -181,14 +190,13 @@
     if (!p.tabela) erros.push('Escolha o tipo de crédito.');
     if (!p.competenciaOrigem) erros.push('Escolha o mês e o ano de origem do valor.');
     const posExp = p.requisicao && p.requisicao.fase === 'pos';
-    if (!posExp && p.tabela) {
+    if (p.tabela) {
       const fimSel = lerMes($('#final-mes'), $('#final-ano'));
-      const padrao = D.tabelas[p.tabela].validaPara;
+      const padrao = $('#final-mes').dataset.padrao;
       if (!fimSel) erros.push('Escolha o mês e o ano finais da atualização.');
-      else if (fimSel > padrao) erros.push('O mês final não pode passar de ' + Mes.extenso(padrao) + ', última atualização da tabela.');
-      else if (p.competenciaOrigem && fimSel < p.competenciaOrigem) erros.push('O mês final não pode ser anterior ao mês de origem.');
+      else if (fimSel > padrao) erros.push('O mês final não pode passar de ' + Mes.extenso(padrao) + (posExp ? ', mês mais recente com os índices publicados.' : ', última atualização da tabela.'));
+      else if (p.competenciaOrigem && fimSel < p.competenciaOrigem) erros.push(posExp ? 'O mês do pagamento não pode ser anterior à data-base.' : 'O mês final não pode ser anterior ao mês de origem.');
     }
-    if (posExp) p.competenciaFinal = 'auto';
     if (p.juros.aplicar) {
       if (!p.juros.termoInicial) erros.push('Informe o termo inicial dos juros (mês e ano).');
       if (p.juros.titulo.tipo === 'fixo') { try { const v = Dec.de(p.juros.titulo.taxaMensal); if (v.eZero()) throw 0; } catch (x) { erros.push('Informe a taxa de juros ao mês definida na decisão (ex.: 0,5).'); } }
@@ -291,7 +299,8 @@
         '</td><td class="num">' + esc(p.valor.br(2)) + '</td></tr>';
     }
     h += '</tbody></table></div>';
-    h += '<h3>Regras aplicadas</h3><ul><li>Coeficientes e percentuais com precisão integral; truncamento a centavos em cada etapa, conforme a fórmula das tabelas oficiais.</li>' +
+    if (r.regrasAplicadas) h += '<h3>Regras aplicadas</h3><ul>' + r.regrasAplicadas.map((x) => '<li>' + esc(x) + '</li>').join('') + '<li>Fatores e percentuais com precisão integral; truncamento a centavos em cada etapa.</li></ul>';
+    else h += '<h3>Regras aplicadas</h3><ul><li>Coeficientes e percentuais com precisão integral; truncamento a centavos em cada etapa, conforme a fórmula das tabelas oficiais.</li>' +
       (r.componentes.selic.eZero() ? '' : '<li>A SELIC é índice único: já contém correção monetária e juros no período e foi aplicada uma só vez.</li>') +
       (r.componentes.jurosAte2021.eZero() && r.componentes.jurosPosteriores.eZero() ? '' : '<li>Juros simples: exclui o mês de início e inclui o mês da conta (Manual, item 4.1.3, nota 5).</li>') + '</ul>';
     h += '<h3>Fontes</h3><ol>' + r.fontes.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ol>';

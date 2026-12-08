@@ -58,9 +58,10 @@
         </div>
         <div class="linha-campos oculto" id="dados-pos">
           <div><label for="req-tipo">Tipo</label><select id="req-tipo"><option value="precatorio">Precatório</option><option value="rpv">RPV (requisição de pequeno valor)</option></select></div>
-          <div><label for="req-data">Data de apresentação/autuação</label><input type="date" id="req-data"></div>
+          <div><label for="req-data">Data de expedição/apresentação</label><input type="date" id="req-data"></div>
         </div>
-        <div class="aviso oculto" id="pos-indisponivel" role="status" style="margin-top:.75rem"><strong>Cálculo ainda indisponível.</strong> Depois da expedição, a atualização usa o índice fixado em Resolução do CJF para as requisições de pagamento, e essa tabela ainda não foi publicada neste site. Você pode preencher os dados, mas o total não será emitido. Para a conta que vai gerar o precatório ou a RPV, escolha <em>Antes da expedição</em>.</div>
+        <p class="ajuda oculto" id="info-pos" style="margin-top:.75rem">Regra da EC 136/2025 para a Fazenda Pública federal: correção pelo IPCA desde a data-base; juros simples de 2% ao ano só quando o pagamento passa do prazo constitucional; e, se IPCA + juros superar a SELIC do mesmo período, vale a SELIC. Créditos tributários seguem a SELIC. Parametrização provisória até a Resolução do CJF.</p>
+        <div class="aviso oculto" id="pos-indisponivel" role="status" style="margin-top:.75rem"><strong>Cálculo ainda indisponível.</strong> Faltam neste site as regras ou os índices (IPCA e SELIC mensais) da atualização após a expedição. Você pode preencher os dados, mas o total não será emitido. Para a conta que vai gerar o precatório ou a RPV, escolha <em>Antes da expedição</em>.</div>
       </fieldset>
       <div class="linha-campos oculto" id="f-origem">
         <div><span id="rot-origem" style="font-weight:700;display:block;margin-bottom:.25rem">3. Mês de origem do valor</span>
@@ -68,7 +69,7 @@
             <label class="sr" for="origem-mes">Mês</label><select id="origem-mes"></select>
             <label class="sr" for="origem-ano">Ano</label><select id="origem-ano"></select>
           </div>
-          <p class="ajuda">Mês a que o valor se refere (parcela, pagamento ou data-base da conta).</p>
+          <p class="ajuda" id="ajuda-origem">Mês a que o valor se refere (parcela, pagamento ou data-base da conta).</p>
         </div>
         <div id="f-final"><span id="rot-final" style="font-weight:700;display:block;margin-bottom:.25rem">Atualizar até (mês final)</span>
           <div style="display:flex;gap:.5rem" role="group" aria-labelledby="rot-final">
@@ -120,10 +121,10 @@
 </footer>
 
 <script src="js/decimal.js?v=62a72908cd"></script>
-<script src="js/motor.js?v=1aa2b06164"></script>
-<script src="data/dados-oficiais.js?v=2041538c50"></script>
+<script src="js/motor.js?v=6298c5d704"></script>
+<script src="data/dados-oficiais.js?v=776878828a"></script>
 <script src="data/perfis.js?v=0e814c8a6e"></script>
 <script src="js/dados.js?v=fb20229655"></script>
-<script src="js/app.js?v=566df6436f"></script>
+<script src="js/app.js?v=5fd7d69935"></script>
 </body>
 </html>

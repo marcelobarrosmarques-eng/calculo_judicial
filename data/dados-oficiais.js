@@ -1,4 +1,4 @@
-/* Gerado pela página de Administração em 2026-12-08T12:53:59.623Z — não edite manualmente. */
+/* Gerado pela página de Administração em 2026-12-08T14:18:26.807Z — não edite manualmente. */
 window.SICOM_DADOS = {
  "formato": "sicom-dados/1",
  "tabelas": {
@@ -4946,10 +4946,11 @@ window.SICOM_DADOS = {
  },
  "series": {
   "taxaLegalINPC": {
+   "importadoEm": "2026-12-08T14:18:00.791Z",
    "id": "taxaLegalINPC",
    "titulo": "Taxa legal (SELIC menos INPC) — benefícios previdenciários",
    "unidade": "% no mês",
-   "chave": "mês de aplicação",
+   "chave": "mês de aplicação (mês seguinte à competência)",
    "fonte": {
     "descricao": "Manual de Cálculos (Dezembro de 2026), item 4.3.2, nota 3; Calculada com dados do BCB: SELIC diária (SGS 11) acumulada no mês e arredondada a 6 casas; INPC (SGS 188); taxa = (1+SELIC)/(1+INPC) − 1, truncada a 6 casas, aplicada 2 meses depois do mês de referência. Reproduz os 9 valores do Manual (10/2025 a 06/2026)."
    },
@@ -4970,11 +4971,6 @@ window.SICOM_DADOS = {
     "2026-11": "0,259544",
     "2026-12": "0,850111"
    },
-   "importadoEm": "2026-12-08T12:53:53.839Z",
-   "cobertura": [
-    "2025-10",
-    "2026-12"
-   ],
    "fontes": [
     {
      "descricao": "Manual de Cálculos (Dezembro de 2026), item 4.3.2, nota 3",
@@ -4984,13 +4980,18 @@ window.SICOM_DADOS = {
      "descricao": "Calculada com dados do BCB: SELIC diária (SGS 11) acumulada no mês e arredondada a 6 casas; INPC (SGS 188); taxa = (1+SELIC)/(1+INPC) − 1, truncada a 6 casas, aplicada 2 meses depois do mês de referência. Reproduz os 9 valores do Manual (10/2025 a 06/2026).",
      "arquivo": "bcb-taxa-legal-inpc-calculada.csv"
     }
+   ],
+   "cobertura": [
+    "2025-10",
+    "2026-12"
    ]
   },
   "taxaLegalIPCA15": {
+   "importadoEm": "2026-12-08T14:18:00.791Z",
    "id": "taxaLegalIPCA15",
    "titulo": "Taxa legal (SELIC menos IPCA-15)",
    "unidade": "% no mês",
-   "chave": "mês de aplicação",
+   "chave": "mês de aplicação (mês seguinte à competência)",
    "fonte": {
     "descricao": "Manual de Cálculos (Dezembro de 2026), item 4.2.1.1 — único mês publicado no Manual; Banco Central do Brasil, SGS 29543 (Resolução CMN 5.171/2024), valor do mês de referência aplicado no mês seguinte"
    },
@@ -5011,11 +5012,6 @@ window.SICOM_DADOS = {
     "2026-11": "0,379020",
     "2026-12": "0,749583"
    },
-   "importadoEm": "2026-12-07T12:45:31.239Z",
-   "cobertura": [
-    "2025-10",
-    "2026-12"
-   ],
    "fontes": [
     {
      "descricao": "Manual de Cálculos (Dezembro de 2026), item 4.2.1.1 — único mês publicado no Manual",
@@ -5025,6 +5021,10 @@ window.SICOM_DADOS = {
      "descricao": "Banco Central do Brasil, SGS 29543 (Resolução CMN 5.171/2024), valor do mês de referência aplicado no mês seguinte",
      "arquivo": "fontes/bcb-sgs-29543-taxa-legal.csv"
     }
+   ],
+   "cobertura": [
+    "2025-10",
+    "2026-12"
    ]
   },
   "jurosPoupanca": {
@@ -5093,6 +5093,267 @@ window.SICOM_DADOS = {
    "cobertura": [
     "2017-10",
     "2021-12"
+   ]
+  },
+  "ipcaMensal": {
+   "id": "ipcaMensal",
+   "titulo": "IPCA (variação mensal)",
+   "unidade": "% no mês",
+   "chave": "mês de referência",
+   "fonte": {
+    "descricao": "Banco Central do Brasil, SGS 433 — IPCA, variação % mensal (IBGE)",
+    "arquivo": "bcb-sgs-433-ipca.csv"
+   },
+   "valores": {
+    "2021-01": "0,25",
+    "2021-02": "0,86",
+    "2021-03": "0,93",
+    "2021-04": "0,31",
+    "2021-05": "0,83",
+    "2021-06": "0,53",
+    "2021-07": "0,96",
+    "2021-08": "0,87",
+    "2021-09": "1,16",
+    "2021-10": "1,25",
+    "2021-11": "0,95",
+    "2021-12": "0,73",
+    "2022-01": "0,54",
+    "2022-02": "1,01",
+    "2022-03": "1,62",
+    "2022-04": "1,06",
+    "2022-05": "0,47",
+    "2022-06": "0,67",
+    "2022-07": "-0,68",
+    "2022-08": "-0,36",
+    "2022-09": "-0,29",
+    "2022-10": "0,59",
+    "2022-11": "0,41",
+    "2022-12": "0,62",
+    "2023-01": "0,53",
+    "2023-02": "0,84",
+    "2023-03": "0,71",
+    "2023-04": "0,61",
+    "2023-05": "0,23",
+    "2023-06": "-0,08",
+    "2023-07": "0,12",
+    "2023-08": "0,23",
+    "2023-09": "0,26",
+    "2023-10": "0,24",
+    "2023-11": "0,28",
+    "2023-12": "0,56",
+    "2024-01": "0,42",
+    "2024-02": "0,83",
+    "2024-03": "0,16",
+    "2024-04": "0,38",
+    "2024-05": "0,46",
+    "2024-06": "0,21",
+    "2024-07": "0,38",
+    "2024-08": "-0,02",
+    "2024-09": "0,44",
+    "2024-10": "0,56",
+    "2024-11": "0,39",
+    "2024-12": "0,52",
+    "2025-01": "0,16",
+    "2025-02": "1,31",
+    "2025-03": "0,56",
+    "2025-04": "0,43",
+    "2025-05": "0,26",
+    "2025-06": "0,24",
+    "2025-07": "0,26",
+    "2025-08": "-0,11",
+    "2025-09": "0,48",
+    "2025-10": "0,09",
+    "2025-11": "0,18",
+    "2025-12": "0,33",
+    "2026-01": "0,33",
+    "2026-02": "0,70",
+    "2026-03": "0,88",
+    "2026-04": "0,67",
+    "2026-05": "0,58",
+    "2026-06": "0,16",
+    "2026-07": "0,07",
+    "2026-08": "-0,32",
+    "2026-09": "0,82",
+    "2026-10": "0,14"
+   },
+   "importadoEm": "2026-12-08T14:18:00.778Z",
+   "cobertura": [
+    "2021-01",
+    "2026-10"
+   ]
+  },
+  "selicMensal": {
+   "id": "selicMensal",
+   "titulo": "Taxa SELIC acumulada no mês",
+   "unidade": "% no mês",
+   "chave": "mês de referência",
+   "fonte": {
+    "descricao": "Banco Central do Brasil, SGS 4390 — taxa SELIC acumulada no mês (% a.m.); só meses encerrados",
+    "arquivo": "bcb-sgs-4390-selic-mensal.csv"
+   },
+   "valores": {
+    "2021-01": "0,15",
+    "2021-02": "0,13",
+    "2021-03": "0,20",
+    "2021-04": "0,21",
+    "2021-05": "0,27",
+    "2021-06": "0,31",
+    "2021-07": "0,36",
+    "2021-08": "0,43",
+    "2021-09": "0,44",
+    "2021-10": "0,49",
+    "2021-11": "0,59",
+    "2021-12": "0,77",
+    "2022-01": "0,73",
+    "2022-02": "0,76",
+    "2022-03": "0,93",
+    "2022-04": "0,83",
+    "2022-05": "1,03",
+    "2022-06": "1,02",
+    "2022-07": "1,03",
+    "2022-08": "1,17",
+    "2022-09": "1,07",
+    "2022-10": "1,02",
+    "2022-11": "1,02",
+    "2022-12": "1,12",
+    "2023-01": "1,12",
+    "2023-02": "0,92",
+    "2023-03": "1,17",
+    "2023-04": "0,92",
+    "2023-05": "1,12",
+    "2023-06": "1,07",
+    "2023-07": "1,07",
+    "2023-08": "1,14",
+    "2023-09": "0,97",
+    "2023-10": "1,00",
+    "2023-11": "0,92",
+    "2023-12": "0,89",
+    "2024-01": "0,97",
+    "2024-02": "0,80",
+    "2024-03": "0,83",
+    "2024-04": "0,89",
+    "2024-05": "0,83",
+    "2024-06": "0,79",
+    "2024-07": "0,91",
+    "2024-08": "0,87",
+    "2024-09": "0,84",
+    "2024-10": "0,93",
+    "2024-11": "0,79",
+    "2024-12": "0,93",
+    "2025-01": "1,01",
+    "2025-02": "0,99",
+    "2025-03": "0,96",
+    "2025-04": "1,06",
+    "2025-05": "1,14",
+    "2025-06": "1,10",
+    "2025-07": "1,28",
+    "2025-08": "1,16",
+    "2025-09": "1,22",
+    "2025-10": "1,28",
+    "2025-11": "1,05",
+    "2025-12": "1,22",
+    "2026-01": "1,16",
+    "2026-02": "1,00",
+    "2026-03": "1,21",
+    "2026-04": "1,09",
+    "2026-05": "1,07",
+    "2026-06": "1,12",
+    "2026-07": "1,22",
+    "2026-08": "1,09",
+    "2026-09": "1,08",
+    "2026-10": "1,07",
+    "2026-11": "0,97"
+   },
+   "importadoEm": "2026-12-08T14:18:00.784Z",
+   "cobertura": [
+    "2021-01",
+    "2026-11"
+   ]
+  },
+  "ipcaeMensal": {
+   "id": "ipcaeMensal",
+   "titulo": "IPCA-E (variação mensal)",
+   "unidade": "% no mês",
+   "chave": "mês de referência",
+   "fonte": {
+    "descricao": "Banco Central do Brasil, SGS 10764 — IPCA-E, variação % mensal (IBGE)",
+    "arquivo": "bcb-sgs-10764-ipca-e.csv"
+   },
+   "valores": {
+    "2021-01": "0,78",
+    "2021-02": "0,48",
+    "2021-03": "0,93",
+    "2021-04": "0,60",
+    "2021-05": "0,44",
+    "2021-06": "0,83",
+    "2021-07": "0,72",
+    "2021-08": "0,89",
+    "2021-09": "1,14",
+    "2021-10": "1,20",
+    "2021-11": "1,17",
+    "2021-12": "0,78",
+    "2022-01": "0,58",
+    "2022-02": "0,99",
+    "2022-03": "0,95",
+    "2022-04": "1,73",
+    "2022-05": "0,59",
+    "2022-06": "0,69",
+    "2022-07": "0,13",
+    "2022-08": "-0,73",
+    "2022-09": "-0,37",
+    "2022-10": "0,16",
+    "2022-11": "0,53",
+    "2022-12": "0,52",
+    "2023-01": "0,55",
+    "2023-02": "0,76",
+    "2023-03": "0,69",
+    "2023-04": "0,57",
+    "2023-05": "0,51",
+    "2023-06": "0,04",
+    "2023-07": "-0,07",
+    "2023-08": "0,28",
+    "2023-09": "0,35",
+    "2023-10": "0,21",
+    "2023-11": "0,33",
+    "2023-12": "0,40",
+    "2024-01": "0,31",
+    "2024-02": "0,78",
+    "2024-03": "0,36",
+    "2024-04": "0,21",
+    "2024-05": "0,44",
+    "2024-06": "0,39",
+    "2024-07": "0,30",
+    "2024-08": "0,19",
+    "2024-09": "0,13",
+    "2024-10": "0,54",
+    "2024-11": "0,62",
+    "2024-12": "0,34",
+    "2025-01": "0,11",
+    "2025-02": "1,23",
+    "2025-03": "0,64",
+    "2025-04": "0,43",
+    "2025-05": "0,36",
+    "2025-06": "0,26",
+    "2025-07": "0,33",
+    "2025-08": "-0,14",
+    "2025-09": "0,48",
+    "2025-10": "0,18",
+    "2025-11": "0,20",
+    "2025-12": "0,25",
+    "2026-01": "0,20",
+    "2026-02": "0,84",
+    "2026-03": "0,44",
+    "2026-04": "0,89",
+    "2026-05": "0,62",
+    "2026-06": "0,41",
+    "2026-07": "0,06",
+    "2026-08": "-0,40",
+    "2026-09": "0,70"
+   },
+   "importadoEm": "2026-12-08T14:18:00.788Z",
+   "cobertura": [
+    "2021-01",
+    "2026-09"
    ]
   }
  },
@@ -5252,6 +5513,49 @@ window.SICOM_DADOS = {
    },
    "semJurosDescricao": "Sem juros adicionais: a SELIC já inclui os juros."
   },
+  "requisicoes": {
+   "item": "capítulo 5 (requisições de pagamento); art. 3º da EC 113/2021, na redação da EC 136/2025",
+   "norma": "EC 113/2021, art. 3º, na redação da EC 136/2025 (DOU 10/9/2025)",
+   "vigencia": "2025-09",
+   "indice": "ipcaMensal",
+   "convencaoIndice": "origemAteAnteriorAoFinal",
+   "casasFator": 10,
+   "jurosAnual": "2",
+   "jurosDesde": "expedicao",
+   "jurosSomenteAposPrazo": true,
+   "baseJuros": "corrigido",
+   "tetoSelic": "selicMensal",
+   "convencaoSelic": "integral",
+   "tributario": {
+    "tabelas": [
+     "indebito"
+    ],
+    "serie": "selicMensal",
+    "convencao": "umPorCento",
+    "descricao": "Natureza tributária (§2º): mesmos critérios da Fazenda para o crédito tributário — SELIC acumulada do mês seguinte ao de origem até o mês anterior ao pagamento, mais 1% no mês do pagamento (Lei 9.250/1995, art. 39, §4º)."
+   },
+   "prazo": {
+    "precatorio": [
+     {
+      "ate": 2021,
+      "dia": "07-01"
+     },
+     {
+      "ate": 2025,
+      "dia": "04-02"
+     },
+     {
+      "ate": 9999,
+      "dia": "02-01"
+     }
+    ],
+    "rpvDias": 60
+   },
+   "pendencias": [
+    "Parametrização provisória, até a Resolução do CJF sobre a EC 136/2025: juros contados desde a expedição quando o pagamento ocorre depois do prazo constitucional e calculados sobre o valor corrigido.",
+    "O novo critério é objeto da ADI 7873 no STF."
+   ]
+  },
   "nao_fazenda": {
    "item": "capítulo 4, item 4.2.1.1 (devedor não enquadrado como Fazenda Pública)",
    "deflacaoPreservaNominal": "1994-07",
@@ -5277,6 +5581,16 @@ window.SICOM_DADOS = {
   }
  },
  "historico": [
+  {
+   "versao": "20261208T141800",
+   "data": "2026-12-08T14:18:00.791Z",
+   "resumo": [
+    "Regras e séries do Manual (Dezembro de 2026)",
+    "Série IPCA (variação mensal) (01/2021 a 10/2026)",
+    "Série Taxa SELIC acumulada no mês (01/2021 a 11/2026)",
+    "Série IPCA-E (variação mensal) (01/2021 a 09/2026)"
+   ]
+  },
   {
    "versao": "20261208T125353",
    "data": "2026-12-08T12:53:53.840Z",
@@ -5317,6 +5631,6 @@ window.SICOM_DADOS = {
   "tamanho": 1265904,
   "importadoEm": "2026-12-07T11:20:06.775Z"
  },
- "versao": "20261208T125353",
- "publicadoEm": "2026-12-08T12:53:53.840Z"
+ "versao": "20261208T141800",
+ "publicadoEm": "2026-12-08T14:18:00.791Z"
 };

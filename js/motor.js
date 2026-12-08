@@ -171,7 +171,10 @@
     taxaLegalINPC: 'Taxa legal (SELIC menos INPC)',
     taxaLegalIPCA15: 'Taxa legal (SELIC menos IPCA-15)',
     jurosPoupanca: 'Juros da caderneta de poupança',
-    jurosRequisicoes: 'Juros de requisições de pagamento após o período constitucional'
+    jurosRequisicoes: 'Juros de requisições de pagamento após o período constitucional',
+    ipcaMensal: 'IPCA (variação mensal)',
+    ipcaeMensal: 'IPCA-E (variação mensal)',
+    selicMensal: 'Taxa SELIC acumulada no mês'
   };
 
   // ---------- Validação de parâmetros ----------
@@ -337,50 +340,148 @@
     };
   }
 
-  // ---------- Requisição de pagamento: fase posterior à expedição (cap. 5) ----------
-  function fimPeriodoConstitucional(r) {
+  // ---------- Requisição de pagamento: fase posterior à expedição ----------
+  // Art. 3º da EC 113/2021, na redação da EC 136/2025 (Fazenda Pública federal), parametrizado em regras.requisicoes.
+  const PRAZO_PADRAO = { precatorio: [{ ate: 2021, dia: '07-01' }, { ate: 2025, dia: '04-02' }, { ate: 9999, dia: '02-01' }], rpvDias: 60 };
+
+  /** Último mês do prazo de pagamento (art. 100, §5º, da Constituição; RPV: 60 dias). */
+  function fimPeriodoConstitucional(r, regra) {
+    const prazo = (regra && regra.prazo) || PRAZO_PADRAO;
     const [a, m, d] = r.dataApresentacao.split('-').map(Number);
     if (r.tipo === 'precatorio') {
-      // Apresentado até 2 de abril: pagamento até o fim do exercício seguinte.
-      const ate2abr = m < 4 || (m === 4 && d <= 2);
-      return (ate2abr ? a + 1 : a + 2) + '-12';
+      // Apresentado até a data-limite do ano: pagamento até o fim do exercício seguinte; depois dela, do outro.
+      const lim = prazo.precatorio.find((x) => a <= x.ate) || prazo.precatorio[prazo.precatorio.length - 1];
+      const [lm, ld] = lim.dia.split('-').map(Number);
+      const noPrazo = m < lm || (m === lm && d <= ld);
+      return (noPrazo ? a + 1 : a + 2) + '-12';
     }
-    // RPV: 60 dias a partir da apresentação/autuação.
-    const dt = new Date(Date.UTC(a, m - 1, d)); dt.setUTCDate(dt.getUTCDate() + 60);
+    const dt = new Date(Date.UTC(a, m - 1, d)); dt.setUTCDate(dt.getUTCDate() + (prazo.rpvDias || 60));
     return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0');
   }
 
+  function ultimoMes(dados, id) { const s = dados.series && dados.series[id]; const ks = chavesOrdenadas(s && s.valores); return ks.length ? ks[ks.length - 1] : null; }
+
+  /** Mês final padrão: o mais recente para o qual todos os índices necessários estão publicados. */
+  function fimPadraoRequisicao(dados, tabela) {
+    const rg = (dados.regras && dados.regras.requisicoes) || {};
+    const trib = rg.tributario && (rg.tributario.tabelas || []).includes(tabela);
+    const uS = ultimoMes(dados, trib ? rg.tributario.serie : (rg.tetoSelic || 'selicMensal'));
+    if (trib) return uS ? Mes.proximo(uS) : null;
+    const uI = ultimoMes(dados, rg.indice || 'ipcaMensal');
+    if (!uI) return null;
+    return uS ? Mes.min(Mes.proximo(uI), uS) : Mes.proximo(uI);
+  }
+
+  /** Lê uma série por mês de REFERÊNCIA (IPCA, SELIC mensal). */
+  function lerSerieRef(dados, id, meses, falt) {
+    const s = dados.series && dados.series[id];
+    const nome = s ? s.titulo : (SERIES_CONHECIDAS[id] || id);
+    const r = [];
+    for (const m of meses) {
+      const v = s && s.valores && s.valores[m];
+      if (v === undefined || v === null || v === '') falt.add(nome + ' de ' + Mes.curto(m));
+      else r.push({ mes: m, pct: Dec.de(v) });
+    }
+    return { meses: r, fonte: s ? ((s.fonte && s.fonte.descricao) || s.titulo) : nome, titulo: nome };
+  }
+
+  /** Meses de a até b, inclusive. */
+  function mesesEntre(a, b) { const r = []; let m = a; while (m <= b) { r.push(m); m = Mes.proximo(m); } return r; }
+
   function calcularRequisicaoPos(dados, params, V) {
-    const falt = new Faltantes(); const passos = []; const avisos = []; const fontes = [];
+    const falt = new Faltantes(); const passos = []; const avisos = []; const fontes = []; const regrasAplicadas = [];
     const r = params.requisicao;
-    const tab = dados.tabelas && dados.tabelas.requisicoes;
-    const regra = (dados.regras && dados.regras.requisicoes) || {};
-    const origem = params.competenciaOrigem; // mês da data-base da conta requisitada
+    const rg = dados.regras && dados.regras.requisicoes;
+    const origem = params.competenciaOrigem; // data-base da conta requisitada
+    const expedicao = r.dataApresentacao.slice(0, 7);
+    const sair = (msg) => ({ ok: false, tipo: 'dados', faltantes: falt.itens, passos, fontes, mensagem: msg || 'Faltam dados oficiais para a fase posterior à expedição. O total não foi emitido.' });
+    if (!rg) { falt.add('Regras de atualização de requisições de pagamento (regras.requisicoes) — não incluídas no pacote de dados'); return sair(); }
+    fontes.push(rg.norma || 'EC 113/2021, art. 3º');
     fontes.push(refManual(dados, 'capítulo 5 (requisições de pagamento)'));
-    if (!tab) {
-      falt.add('Tabela de atualização de requisições de pagamento (índice fixado em Resolução do CJF para o período posterior à expedição) — não importada');
-      return { ok: false, tipo: 'dados', faltantes: falt.itens, passos, fontes, mensagem: 'Faltam dados oficiais para a fase posterior à expedição. O total não foi emitido.' };
+    if (origem > expedicao) return { ok: false, tipo: 'parametros', erros: ['A data-base da conta (' + Mes.curto(origem) + ') não pode ser posterior à expedição/apresentação (' + Mes.curto(expedicao) + ').'] };
+
+    const trib = rg.tributario && (rg.tributario.tabelas || []).includes(params.tabela);
+    const padrao = fimPadraoRequisicao(dados, params.tabela);
+    const fim = (!params.competenciaFinal || params.competenciaFinal === 'auto') ? padrao : params.competenciaFinal;
+    if (!fim) { falt.add('Séries de IPCA e SELIC mensais (não publicadas no pacote)'); return sair(); }
+    if (fim < origem) return { ok: false, tipo: 'parametros', erros: ['O mês do pagamento (' + Mes.curto(fim) + ') é anterior à data-base (' + Mes.curto(origem) + ').'] };
+    if (padrao && fim > padrao) falt.add('Índices até ' + Mes.curto(fim) + ' — os publicados permitem atualizar até ' + Mes.curto(padrao));
+    if (rg.vigencia && origem < rg.vigencia) {
+      falt.add('Regime de atualização das requisições anterior à EC 136/2025 (meses de ' + Mes.curto(origem) + ' a ' + Mes.curto(Mes.anterior(rg.vigencia)) + ') — não parametrizado neste site');
     }
-    const fim = tab.validaPara;
-    fontes.push(fonteTabela(tab));
-    const c = coeficiente(tab, regra, origem, falt);
-    const graca = fimPeriodoConstitucional(r);
-    let juros = null;
-    if (fim > graca) {
-      const item = { rotulo: 'Juros após o período constitucional', meses: [], soma: Dec.zero };
-      lerSerie(dados, 'jurosRequisicoes', Mes.intervalo(graca, fim), item, falt);
-      item.soma = item.meses.reduce((a, x) => a.mais(x.pct), Dec.zero);
-      juros = item;
+    (rg.pendencias || []).forEach((p) => avisos.push(p));
+    const arredF = (x) => x.arredondar(rg.casasFator || 10);
+    const prazoFim = fimPeriodoConstitucional(r, rg);
+    const dentroDoPrazo = fim <= prazoFim;
+
+    // ---- Natureza tributária: SELIC (mesmos critérios do crédito tributário da Fazenda) ----
+    if (trib) {
+      const t = rg.tributario;
+      const ms = fim > origem ? Mes.intervalo(origem, Mes.anterior(fim)) : [];
+      const sel = lerSerieRef(dados, t.serie, ms, falt);
+      if (!falt.vazio) return sair();
+      const soma = sel.meses.reduce((a, x) => a.mais(x.pct), Dec.zero);
+      const pct = fim > origem ? soma.mais('1') : Dec.zero;
+      const S = V.vezes(pct.porCem()).truncar(2);
+      passos.push({ rotulo: 'SELIC — natureza tributária (correção e juros, aplicada uma vez)', detalhe: sel.meses.map((x) => Mes.curto(x.mes) + ': ' + x.pct.br() + '%').concat(fim > origem ? [Mes.curto(fim) + ': 1% (mês do pagamento)'] : []),
+        operacao: V.br(2) + ' × ' + pct.br() + '% (' + (ms.length ? 'SELIC de ' + Mes.curto(ms[0]) + ' a ' + Mes.curto(ms[ms.length - 1]) + ' + ' : '') + '1% no mês do pagamento) → truncado a centavos', valor: S, fonte: sel.fonte });
+      fontes.push(sel.fonte);
+      regrasAplicadas.push(t.descricao);
+      const total = V.mais(S);
+      passos.push({ rotulo: 'Valor atualizado', operacao: V.br(2) + ' + ' + S.br(2) + ' = ' + total.br(2), valor: total, total: true });
+      return { ok: true, simulacao: true, valorOriginal: V, valorAtualizado: total, acrescimo: total.menos(V), competenciaOrigem: origem, competenciaFinal: fim,
+        componentes: { principalCorrigido: V, jurosAte2021: Dec.zero, selic: S, jurosPosteriores: Dec.zero }, passos, fontes: [...new Set(fontes)], avisos, regrasAplicadas, manual: dados.manual, tabela: null, requisicao: { prazoFim, tributario: true } };
     }
-    if (!falt.vazio || !c) return { ok: false, tipo: 'dados', faltantes: falt.itens, passos, fontes, mensagem: 'Faltam dados oficiais para a fase posterior à expedição. O total não foi emitido.' };
-    const B = V.vezes(c.valor).truncar(2);
-    passos.push({ rotulo: 'Atualização da requisição (fase posterior à expedição)', operacao: V.br(2) + ' × ' + c.texto + ' → truncado', valor: B, fonte: tab.titulo });
-    avisos.push('Sem juros no período constitucional (até ' + Mes.curto(graca) + ').');
-    let J = Dec.zero;
-    if (juros) { J = B.vezes(juros.soma.porCem()).truncar(2); passos.push(passoJuros(juros, B, J, 'truncar')); }
-    const total = B.mais(J);
-    passos.push({ rotulo: 'Valor atualizado', operacao: B.br(2) + (J.eZero() ? '' : ' + ' + J.br(2)) + ' = ' + total.br(2), valor: total, total: true });
-    return { ok: true, simulacao: true, valorOriginal: V, valorAtualizado: total, acrescimo: total.menos(V), competenciaOrigem: origem, competenciaFinal: fim, passos, fontes, avisos, manual: dados.manual, tabela: { id: tab.id, titulo: tab.titulo, validaPara: tab.validaPara } };
+
+    // ---- Não tributária: IPCA + juros simples de 2% a.a. (após o prazo), limitado à SELIC ----
+    const mesesIndice = fim > origem ? mesesEntre(origem, Mes.anterior(fim)) : [];
+    const ip = lerSerieRef(dados, rg.indice, mesesIndice, falt);
+    const mesesSelic = Mes.intervalo(origem, fim);
+    const sel = rg.tetoSelic ? lerSerieRef(dados, rg.tetoSelic, mesesSelic, falt) : null;
+    if (!falt.vazio) return sair();
+
+    let fator = Dec.um; ip.meses.forEach((x) => { fator = fator.vezes(Dec.um.mais(x.pct.porCem())); });
+    fator = arredF(fator);
+    const B = V.vezes(fator).truncar(2);
+    passos.push({ rotulo: 'Correção monetária pelo IPCA', detalhe: ip.meses.map((x) => Mes.curto(x.mes) + ': ' + x.pct.br() + '%'),
+      operacao: V.br(2) + ' × ' + fator.br(rg.casasFator || 10, false) + (ip.meses.length ? ' (IPCA acumulado de ' + Mes.curto(ip.meses[0].mes) + ' a ' + Mes.curto(ip.meses[ip.meses.length - 1].mes) + ')' : ' (sem variação no período)') + ' → truncado a centavos', valor: B, fonte: ip.fonte });
+    fontes.push(ip.fonte);
+
+    let J = Dec.zero, jurosPct = Dec.zero, mesesJuros = [];
+    if (rg.jurosAnual && (!rg.jurosSomenteAposPrazo || !dentroDoPrazo)) {
+      const inicio = rg.jurosDesde === 'fimPrazo' ? prazoFim : expedicao;
+      mesesJuros = Mes.intervalo(inicio, fim);
+      jurosPct = Dec.de(rg.jurosAnual).vezes(String(mesesJuros.length)).dividir('12', 6);
+      const baseJ = rg.baseJuros === 'principal' ? V : B;
+      J = baseJ.vezes(jurosPct.porCem()).truncar(2);
+      passos.push({ rotulo: 'Juros de mora simples de ' + rg.jurosAnual + '% ao ano',
+        operacao: baseJ.br(2) + ' × ' + jurosPct.br() + '% (' + mesesJuros.length + (mesesJuros.length === 1 ? ' mês' : ' meses') + (mesesJuros.length ? ': ' + Mes.curto(mesesJuros[0]) + ' a ' + Mes.curto(mesesJuros[mesesJuros.length - 1]) : '') + ' × ' + rg.jurosAnual + '/12%) → truncado a centavos',
+        valor: J, fonte: rg.norma });
+      regrasAplicadas.push('Pagamento depois do prazo constitucional (' + Mes.curto(prazoFim) + '): juros simples de ' + rg.jurosAnual + '% ao ano desde a ' + (rg.jurosDesde === 'fimPrazo' ? 'data do fim do prazo' : 'expedição') + ', excluindo o mês inicial e incluindo o mês do pagamento.');
+    } else if (rg.jurosAnual) {
+      regrasAplicadas.push('Pagamento dentro do prazo constitucional (até ' + Mes.curto(prazoFim) + '): sem juros de mora (art. 3º, §3º, da EC 113/2021).');
+    }
+
+    let total = B.mais(J), S = Dec.zero, tetoAplicado = false;
+    if (sel) {
+      const somaS = sel.meses.reduce((a, x) => a.mais(x.pct), Dec.zero);
+      S = V.vezes(somaS.porCem()).truncar(2);
+      const acrRegra = B.menos(V).mais(J);
+      const comp = 'IPCA + juros = ' + acrRegra.br(2) + '; SELIC de ' + (sel.meses.length ? Mes.curto(sel.meses[0].mes) + ' a ' + Mes.curto(sel.meses[sel.meses.length - 1].mes) : '—') + ' (' + somaS.br() + '%) = ' + V.br(2) + ' × ' + somaS.br() + '% = ' + S.br(2);
+      if (acrRegra.cmp(S) > 0) {
+        tetoAplicado = true; total = V.mais(S);
+        passos.push({ rotulo: 'Limite pela SELIC (aplicada em substituição)', detalhe: sel.meses.map((x) => Mes.curto(x.mes) + ': ' + x.pct.br() + '%'), operacao: comp + ' → a SELIC é menor e substitui IPCA + juros', valor: S, fonte: sel.fonte });
+      } else {
+        passos.push({ rotulo: 'Conferência do limite pela SELIC (não aplicada)', detalhe: sel.meses.map((x) => Mes.curto(x.mes) + ': ' + x.pct.br() + '%'), operacao: comp + ' → IPCA + juros não supera a SELIC; mantido', valor: acrRegra, fonte: sel.fonte });
+      }
+      fontes.push(sel.fonte);
+      regrasAplicadas.push('Limite: se IPCA + juros superar a SELIC do mesmo período, aplica-se a SELIC (art. 3º, §1º, da EC 113/2021).');
+    }
+    passos.push({ rotulo: 'Valor atualizado', operacao: tetoAplicado ? V.br(2) + ' + ' + S.br(2) + ' (SELIC) = ' + total.br(2) : (J.eZero() ? 'Valor corrigido pelo IPCA, sem juros' : B.br(2) + ' + ' + J.br(2) + ' = ' + total.br(2)), valor: total, total: true });
+    regrasAplicadas.unshift('Atualização monetária pelo IPCA da data-base ao pagamento (art. 3º da EC 113/2021, na redação da EC 136/2025), com fator acumulado a ' + (rg.casasFator || 10) + ' casas.');
+    return { ok: true, simulacao: true, valorOriginal: V, valorAtualizado: total, acrescimo: total.menos(V), competenciaOrigem: origem, competenciaFinal: fim,
+      componentes: { principalCorrigido: B, jurosAte2021: Dec.zero, selic: tetoAplicado ? S : Dec.zero, jurosPosteriores: tetoAplicado ? Dec.zero : J, juros: J, selicTeto: S },
+      passos, fontes: [...new Set(fontes)], avisos, regrasAplicadas, manual: dados.manual, tabela: null, requisicao: { prazoFim, dentroDoPrazo, tetoAplicado, fator, jurosPct } };
   }
 
   // ---------- Descrição em linguagem simples (resumo acima do botão) ----------
@@ -391,11 +492,27 @@
     }
     const t = dados.tabelas && dados.tabelas[params.tabela];
     const regra = (dados.regras && dados.regras[params.tabela]) || {};
+    const posExp = params.requisicao && params.requisicao.fase === 'pos';
+    if (posExp) {
+      const rg = (dados.regras && dados.regras.requisicoes) || {};
+      const trib = rg.tributario && (rg.tributario.tabelas || []).includes(params.tabela);
+      const padrao = fimPadraoRequisicao(dados, params.tabela);
+      const f = (!params.competenciaFinal || params.competenciaFinal === 'auto') ? padrao : params.competenciaFinal;
+      const r = params.requisicao;
+      const prazo = r.dataApresentacao && /^\d{4}-\d{2}-\d{2}$/.test(r.dataApresentacao) ? fimPeriodoConstitucional(r, rg) : null;
+      return {
+        tipoCredito: params.rotulo || (t ? t.titulo : params.tabela),
+        origem: Mes.valido(params.competenciaOrigem) ? Mes.extenso(params.competenciaOrigem) + ' (data-base da conta)' : '—',
+        final: !f ? '—' : (f === padrao ? Mes.extenso(f) + ' (mês mais recente com os índices publicados)' : Mes.extenso(f) + ' (escolhido; os índices publicados vão até ' + (padrao ? Mes.extenso(padrao) : '—') + ')'),
+        finalPadrao: padrao,
+        juros: trib ? 'Natureza tributária: SELIC, como no crédito tributário da Fazenda (correção e juros), aplicada uma vez.'
+          : 'IPCA desde a data-base; juros simples de ' + (rg.jurosAnual || '2') + '% ao ano somente se o pagamento passar do prazo constitucional' + (prazo ? ' (' + Mes.curto(prazo) + ')' : '') + '; limitado à SELIC do mesmo período (EC 136/2025).',
+        fase: 'Requisição de pagamento: após a expedição (' + (r.tipo === 'rpv' ? 'RPV' : 'precatório') + (r.dataApresentacao ? ', apresentada em ' + r.dataApresentacao.split('-').reverse().join('/') : '') + ')'
+      };
+    }
     const fim = t ? ((!params.competenciaFinal || params.competenciaFinal === 'auto') ? t.validaPara : params.competenciaFinal) : null;
     let juros;
-    if (params.requisicao && params.requisicao.fase === 'pos') {
-      juros = 'Requisição já expedida: atualização pelo índice da Resolução do CJF; sem juros no período constitucional.';
-    } else {
+    {
       const partes = [];
       if (regra.selic && Mes.valido(params.competenciaOrigem) && (!regra.selic.parcelasAte || params.competenciaOrigem <= regra.selic.parcelasAte)) partes.push(regra.selic.descricao || 'Inclui a SELIC, que já reúne correção e juros no período previsto (aplicada uma única vez).');
       if (params.juros && params.juros.aplicar) {
@@ -429,5 +546,5 @@
     return { ok: false, avisos, motivos: r.erros || r.faltantes || [] };
   }
 
-  return { calcular, descrever, validarPerfil, validarParametros, fimPeriodoConstitucional, Mes, versao: '1.0.0' };
+  return { calcular, descrever, validarPerfil, validarParametros, fimPeriodoConstitucional, fimPadraoRequisicao, Mes, versao: '1.1.0' };
 });
