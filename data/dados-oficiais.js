@@ -1,4 +1,4 @@
-/* Gerado pela página de Administração em 2026-12-08T14:18:26.807Z — não edite manualmente. */
+/* Gerado pela página de Administração em 2026-12-08T14:41:01.419Z — não edite manualmente. */
 window.SICOM_DADOS = {
  "formato": "sicom-dados/1",
  "tabelas": {
@@ -4946,7 +4946,7 @@ window.SICOM_DADOS = {
  },
  "series": {
   "taxaLegalINPC": {
-   "importadoEm": "2026-12-08T14:18:00.791Z",
+   "importadoEm": "2026-12-08T14:41:01.409Z",
    "id": "taxaLegalINPC",
    "titulo": "Taxa legal (SELIC menos INPC) — benefícios previdenciários",
    "unidade": "% no mês",
@@ -4987,7 +4987,7 @@ window.SICOM_DADOS = {
    ]
   },
   "taxaLegalIPCA15": {
-   "importadoEm": "2026-12-08T14:18:00.791Z",
+   "importadoEm": "2026-12-08T14:41:01.410Z",
    "id": "taxaLegalIPCA15",
    "titulo": "Taxa legal (SELIC menos IPCA-15)",
    "unidade": "% no mês",
@@ -5517,6 +5517,13 @@ window.SICOM_DADOS = {
    "item": "capítulo 5 (requisições de pagamento); art. 3º da EC 113/2021, na redação da EC 136/2025",
    "norma": "EC 113/2021, art. 3º, na redação da EC 136/2025 (DOU 10/9/2025)",
    "vigencia": "2025-09",
+   "transicao": {
+    "desde": "2021-12",
+    "selic": "selicMensal",
+    "indicePrazo": "ipcaeMensal",
+    "normaSelic": "EC 113/2021, art. 3º (redação original)",
+    "normaPrazo": "LDO (Lei 15.321/2025), art. 41, §§1º e 3º"
+   },
    "indice": "ipcaMensal",
    "convencaoIndice": "origemAteAnteriorAoFinal",
    "casasFator": 10,
@@ -5552,7 +5559,7 @@ window.SICOM_DADOS = {
     "rpvDias": 60
    },
    "pendencias": [
-    "Parametrização provisória, até a Resolução do CJF sobre a EC 136/2025: juros contados desde a expedição quando o pagamento ocorre depois do prazo constitucional e calculados sobre o valor corrigido.",
+    "Parametrização provisória, até a Resolução do CJF sobre a EC 136/2025: juros contados desde a expedição (ou desde a EC 136, para requisições anteriores) quando o pagamento ocorre depois do prazo constitucional, e calculados sobre o valor corrigido.",
     "O novo critério é objeto da ADI 7873 no STF."
    ]
   },
@@ -5581,6 +5588,13 @@ window.SICOM_DADOS = {
   }
  },
  "historico": [
+  {
+   "versao": "20261208T144101",
+   "data": "2026-12-08T14:41:01.411Z",
+   "resumo": [
+    "Regras e séries do Manual (Dezembro de 2026)"
+   ]
+  },
   {
    "versao": "20261208T141800",
    "data": "2026-12-08T14:18:00.791Z",
@@ -5631,6 +5645,6 @@ window.SICOM_DADOS = {
   "tamanho": 1265904,
   "importadoEm": "2026-12-07T11:20:06.775Z"
  },
- "versao": "20261208T141800",
- "publicadoEm": "2026-12-08T14:18:00.791Z"
+ "versao": "20261208T144101",
+ "publicadoEm": "2026-12-08T14:41:01.411Z"
 };

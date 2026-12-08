@@ -270,6 +270,23 @@
   });
 
   // ---------- resultado e memória ----------
+  // Resumo do cálculo: Principal (valor original + correção monetária) e Juros/SELIC (juros + SELIC).
+  function resumoCalculo(r) {
+    const s = r.resumo;
+    if (!s) return '';
+    // Percentuais do total; o de Juros/SELIC é o complemento, para que a soma dê sempre 100%.
+    const pPrinc = r.valorAtualizado.eZero() ? null : s.principal.vezes('100').dividir(r.valorAtualizado, 2);
+    const pct = (x) => pPrinc === null ? '' : ' <span class="discreto">(' + (x === s.principal ? pPrinc : Dec.de('100').menos(pPrinc)).br(2) + '% do total)</span>';
+    const correcao = s.principal.menos(r.valorOriginal);
+    return '<section class="resumo-calculo" aria-labelledby="t-resumo"><h3 id="t-resumo">Resumo do cálculo</h3>' +
+      '<div class="blocos-resumo">' +
+      '<div class="bloco-resumo"><p class="rotulo-bloco">Principal</p><p class="valor-bloco">' + esc(s.principal.reais()) + '</p>' +
+        '<p class="composicao">' + (s.indiviso ? 'Fator acumulado único (correção e juros não separados)' : 'Valor original ' + esc(r.valorOriginal.br(2)) + ' + correção monetária ' + esc(correcao.br(2))) + pct(s.principal) + '</p></div>' +
+      '<div class="bloco-resumo"><p class="rotulo-bloco">Juros/SELIC</p><p class="valor-bloco">' + esc(s.jurosSelic.reais()) + '</p>' +
+        '<p class="composicao">' + (s.jurosSelic.eZero() ? 'Sem juros nem SELIC neste período' : 'Juros de mora + SELIC (índice que reúne correção e juros)') + pct(s.jurosSelic) + '</p></div>' +
+      '</div><p class="soma-resumo">Principal ' + esc(s.principal.br(2)) + ' + Juros/SELIC ' + esc(s.jurosSelic.br(2)) + ' = <strong>' + esc(r.valorAtualizado.reais()) + '</strong></p></section>';
+  }
+
   function renderResultado(r) {
     const el = $('#resultado');
     mostrar(el, true);
@@ -285,6 +302,7 @@
     el.className = 'cartao resultado';
     let h = '<p class="rotulo-simulacao"><span class="selo">Simulação</span>' + (r.demonstracao ? ' <span class="selo" style="background:#dce8f5">Demonstração histórica</span>' : '') + '</p>' +
       '<h2 id="t-res" tabindex="-1">Valor atualizado</h2><p class="valor-atualizado">' + esc(r.valorAtualizado.reais()) + '</p>' +
+      resumoCalculo(r) +
       '<dl class="numeros"><div><dt>Valor original</dt><dd>' + esc(r.valorOriginal.reais()) + '</dd></div>' +
       '<div><dt>Acréscimo</dt><dd>' + esc(r.acrescimo.reais()) + '</dd></div>' +
       '<div><dt>Data-base (valores em)</dt><dd>' + esc(Mes.extenso(fim)) + '</dd></div>' +

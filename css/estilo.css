@@ -81,6 +81,17 @@ fieldset.grupo legend { font-weight: 700; padding: 0 .35rem; }
 .numeros dt { font-size: .88rem; color: var(--suave); }
 .numeros dd { margin: 0; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 
+/* Resumo do cálculo: Principal e Juros/SELIC */
+.resumo-calculo { margin: 0 0 1rem; }
+.resumo-calculo h3 { margin: 0 0 .5rem; color: var(--azul); }
+.blocos-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem; }
+.bloco-resumo { border: 2px solid var(--azul-2); border-radius: var(--raio); padding: .75rem 1rem; background: var(--azul-claro); }
+.bloco-resumo p { margin: 0; }
+.rotulo-bloco { font-weight: 700; color: var(--azul); text-transform: uppercase; letter-spacing: .04em; font-size: .85rem; }
+.valor-bloco { font-size: 1.6rem; font-weight: 800; color: var(--azul); font-variant-numeric: tabular-nums; margin: .15rem 0 .25rem !important; }
+.composicao { font-size: .9rem; color: var(--suave); }
+.soma-resumo { margin: .6rem 0 0; font-variant-numeric: tabular-nums; }
+
 .aviso { border-left: 5px solid var(--alerta); background: var(--alerta-claro); padding: .75rem 1rem; border-radius: 6px; margin: 1rem 0; }
 .aviso.erro { border-color: var(--erro); background: var(--erro-claro); }
 .aviso.ok { border-color: var(--ok); background: var(--ok-claro); }
@@ -122,5 +133,7 @@ code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: .88em; 
   .memoria details { display: block; }
   .memoria details > *:not(summary) { display: block; }
   .valor-atualizado { color: #000; }
+  .bloco-resumo { background: #fff; border-color: #000; }
+  .valor-bloco, .rotulo-bloco { color: #000; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; }
 }
